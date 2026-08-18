@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ProjectPilot</title>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">◆</div>
+        <div class="brand-name">ProjectPilot</div>
+      </div>
+      <nav class="nav">
+        <button class="nav-item active" data-view="dashboard">Dashboard</button>
+        <button class="nav-item" data-view="agent">AI Agent</button>
+        <button class="nav-item" data-view="memory">Project Memory</button>
+        <button class="nav-item" data-view="search">Search Memory</button>
+        <button class="nav-item" data-view="settings">Settings</button>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="stack">CockroachDB Cloud + Amazon Bedrock</div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <!-- DASHBOARD -->
+      <section id="view-dashboard" class="view">
+        <header class="view-header">
+          <h1>Dashboard</h1>
+          <p>Persistent, project-specific engineering memory — live from CockroachDB.</p>
+        </header>
+        <div class="stat-grid" id="stat-grid"></div>
+        <div class="panel">
+          <h2>Recent Project Activity</h2>
+          <div id="recent-list" class="memory-list"></div>
+        </div>
+      </section>
+
+      <!-- AGENT -->
+      <section id="view-agent" class="view hidden">
+        <header class="view-header">
+          <h1>AI Agent</h1>
+          <p>Ask a question. The agent decides whether project memory is relevant.</p>
+        </header>
+        <div class="agent-layout">
+          <div class="chat-panel">
+            <div id="chat-window" class="chat-window">
+              <div class="chat-msg assistant">
+                Hi, I'm ProjectPilot. Ask me anything — general engineering questions, or
+                things specific to this project's history (bugs, incidents, decisions).
+              </div>
+            </div>
+            <form id="chat-form" class="chat-form">
+              <input id="chat-input" type="text" placeholder="e.g. Our users API is suddenly very slow. What should I investigate?" autocomplete="off" />
+              <button type="submit">Send</button>
+            </form>
+          </div>
+          <div class="trace-panel">
+            <h3>Agent Activity</h3>
+            <div id="trace-list" class="trace-list">
+              <div class="trace-empty">Trace will appear here once you ask something.</div>
+            </div>
+            <h3>Memories Used</h3>
+            <div id="used-memories" class="memory-list small"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MEMORY -->
+      <section id="view-memory" class="view hidden">
+        <header class="view-header">
+          <h1>Project Memory</h1>
+          <p>Every bug, incident, decision, solution, and lesson — stored persistently in CockroachDB.</p>
+          <button id="open-add-memory" class="btn-primary">+ Add Memory</button>
+        </header>
+        <div id="memory-table" class="memory-list"></div>
+      </section>
+
+      <!-- SEARCH -->
+      <section id="view-search" class="view hidden">
+        <header class="view-header">
+          <h1>Search Memory</h1>
+          <p>Semantic search over project memory using CockroachDB's distributed vector index.</p>
+        </header>
+        <form id="search-form" class="search-form">
+          <input id="search-input" type="text" placeholder="Have we experienced something similar? e.g. slow API response" />
+          <button type="submit">Search</button>
+        </form>
+        <div id="search-results" class="memory-list"></div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section id="view-settings" class="view hidden">
+        <header class="view-header">
+          <h1>Settings</h1>
+          <p>How ProjectPilot is wired up.</p>
+        </header>
+        <div class="panel">
+          <h2>Architecture</h2>
+          <pre class="arch">Frontend
+  ↓
+Backend / FastAPI
+  ↓
+Agent Orchestrator
+  ↓
+Amazon Bedrock (Claude for reasoning, Titan for embeddings)
+  ↓
+CockroachDB Managed MCP Server  +  Direct SQL / VECTOR search
+  ↓
+CockroachDB Cloud
+  ├── Structured project memory (memories table)
+  └── Distributed vector index (C-SPANN) over embeddings</pre>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Add Memory Modal -->
+  <div id="add-memory-modal" class="modal hidden">
+    <div class="modal-card">
+      <h2>Add Project Memory</h2>
+      <form id="add-memory-form">
+        <label>Type
+          <select name="type">
+            <option>BUG</option>
+            <option>INCIDENT</option>
+            <option>DECISION</option>
+            <option>SOLUTION</option>
+            <option>LESSON</option>
+            <option>ARCHITECTURE</option>
+          </select>
+        </label>
+        <label>Title <input name="title" required /></label>
+        <label>Description <textarea name="description" required></textarea></label>
+        <label>Solution <textarea name="solution"></textarea></label>
+        <label>Outcome <textarea name="outcome"></textarea></label>
+        <div class="modal-actions">
+          <button type="button" id="cancel-add-memory">Cancel</button>
+          <button type="submit" class="btn-primary">Save to CockroachDB</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
